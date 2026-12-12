@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TeleBot Live · Logged</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">✈️</div>
+      <div>
+        <h1>TeleBot <span>Live</span></h1>
+        <p>Session-logged bot console</p>
+      </div>
+    </div>
+    <div class="status stopped" id="statusPill">
+      <span class="dot"></span><span id="statusText">Stopped</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>1 · Session</h2>
+      <p class="hint">Your 64-character hex session ID:</p>
+      <code class="mono" id="sessionId">—</code>
+      <p class="hint" id="sessionNote">Generating…</p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Connect Bot</h2>
+      <label>Bot Token</label>
+      <input id="tokenInput" type="password" placeholder="123456789:AA…" autocomplete="off" />
+      <div class="row">
+        <button class="btn primary" id="startBtn">▶ Start &amp; Log</button>
+        <button class="btn danger" id="stopBtn" disabled>■ Stop</button>
+      </div>
+      <p class="hint" id="logStatus">Token will be logged when you press Start.</p>
+    </section>
+
+    <section class="card">
+      <h2>3 · Discovered Users <span class="badge" id="userCount">0</span></h2>
+      <div class="tablewrap">
+        <table id="userTable">
+          <thead>
+            <tr><th>Chat ID</th><th>Name</th><th>Username</th><th>Msgs</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="4" class="empty">No users yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" id="userLogStatus">New users will be logged automatically.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · Live Feed <span class="badge" id="msgCount">0</span></h2>
+      <div class="feedbox" id="feed">
+        <div class="empty">Incoming messages will appear here…</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
