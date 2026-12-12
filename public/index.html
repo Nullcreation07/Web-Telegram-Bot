@@ -1,68 +1,330 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TeleBot Live · Logged</title>
-  <link rel="stylesheet" href="/style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TeleBot Live Pro</title>
+<link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">✈️</div>
-      <div>
-        <h1>TeleBot <span>Live</span></h1>
-        <p>Session-logged bot console</p>
-      </div>
-    </div>
-    <div class="status stopped" id="statusPill">
-      <span class="dot"></span><span id="statusText">Stopped</span>
-    </div>
-  </header>
 
-  <main class="wrap">
-    <section class="card">
-      <h2>1 · Session</h2>
-      <p class="hint">Your 64-character hex session ID:</p>
-      <code class="mono" id="sessionId">—</code>
+<!-- ============ TOPBAR ============ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">✈️</div>
+    <div>
+      <h1>TeleBot <span>Live Pro</span></h1>
+      <p>All-in-one bot console</p>
+    </div>
+  </div>
+  <div class="bot-picker">
+    <select id="botSwitcher" title="Active bot"></select>
+    <button class="iconbtn" id="newBotBtn" title="Add bot">＋</button>
+  </div>
+  <div class="status" id="statusPill"><span class="dot"></span><span id="statusText">Stopped</span></div>
+  <button class="iconbtn" id="themeBtn" title="Toggle theme">🌙</button>
+  <button class="iconbtn" id="notifBtn" title="Enable notifications">🔔</button>
+</header>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="connect">1 · Connect</button>
+  <button class="tab" data-tab="feed">2 · Live Feed</button>
+  <button class="tab" data-tab="users">3 · Users</button>
+  <button class="tab" data-tab="dm">4 · Direct Message</button>
+  <button class="tab" data-tab="auto">5 · Auto Responder</button>
+  <button class="tab" data-tab="broadcast">6 · Broadcast</button>
+  <button class="tab" data-tab="advanced">7 · Advanced</button>
+</nav>
+
+<main>
+
+<!-- ===== CONNECT ===== -->
+<section class="panel active" id="tab-connect">
+  <div class="grid">
+    <div class="card">
+      <h2>Session <span class="badge">64-char hex</span></h2>
+      <p class="hint" style="margin-top:0">Your unique session ID for this tab. Sent with every log to MongoDB.</p>
+      <code class="mono" id="sessionId" style="display:block;padding:10px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;font-size:11.5px;word-break:break-all;margin-top:8px">—</code>
       <p class="hint" id="sessionNote">Generating…</p>
-    </section>
+    </div>
 
-    <section class="card">
-      <h2>2 · Connect Bot</h2>
-      <label>Bot Token</label>
-      <input id="tokenInput" type="password" placeholder="123456789:AA…" autocomplete="off" />
+    <div class="card">
+      <h2>Bot Account <span class="badge">Multi-bot</span></h2>
+      <div id="botList"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div>
+          <label>New bot token</label>
+          <input id="tokenInput" type="password" placeholder="123456789:AA…" autocomplete="off">
+        </div>
+        <div>
+          <label>API base</label>
+          <input id="apiBase" type="text" value="https://api.telegram.org">
+        </div>
+      </div>
       <div class="row">
-        <button class="btn primary" id="startBtn">▶ Start &amp; Log</button>
-        <button class="btn danger" id="stopBtn" disabled>■ Stop</button>
+        <button class="btn ghost small" id="testTokenBtn">🔍 Test token</button>
+        <button class="btn primary small" id="addBotBtn">＋ Add &amp; connect</button>
       </div>
-      <p class="hint" id="logStatus">Token will be logged when you press Start.</p>
-    </section>
+      <p class="hint" id="logStatus">Token will be logged to MongoDB when you add it.</p>
+    </div>
+  </div>
 
-    <section class="card">
-      <h2>3 · Discovered Users <span class="badge" id="userCount">0</span></h2>
-      <div class="tablewrap">
-        <table id="userTable">
-          <thead>
-            <tr><th>Chat ID</th><th>Name</th><th>Username</th><th>Msgs</th></tr>
-          </thead>
-          <tbody>
-            <tr><td colspan="4" class="empty">No users yet.</td></tr>
-          </tbody>
-        </table>
+  <div class="card">
+    <h2>Connection Control</h2>
+    <div class="row" style="margin-top:0">
+      <button class="btn primary" id="startBtn">▶ Start Bot</button>
+      <button class="btn danger" id="stopBtn" disabled>■ Stop Bot</button>
+    </div>
+    <p class="hint" id="botInfo">No bot connected yet.</p>
+    <label>Long-polling timeout (seconds)</label>
+    <input id="pollTimeout" type="number" min="5" max="50" value="25">
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-size:12px;color:var(--muted);font-weight:700">Webhook mode (advanced)</summary>
+      <p class="hint warn">Setting a webhook disables polling. Delete it to resume polling.</p>
+      <input id="webhookUrl" type="url" placeholder="https://your-server.example/hook">
+      <div class="row">
+        <button class="btn ghost small" id="setWebhookBtn">Set webhook</button>
+        <button class="btn ghost small" id="delWebhookBtn">Delete webhook</button>
       </div>
-      <p class="hint" id="userLogStatus">New users will be logged automatically.</p>
-    </section>
+    </details>
+  </div>
+</section>
 
-    <section class="card">
-      <h2>4 · Live Feed <span class="badge" id="msgCount">0</span></h2>
-      <div class="feedbox" id="feed">
-        <div class="empty">Incoming messages will appear here…</div>
+<!-- ===== FEED ===== -->
+<section class="panel" id="tab-feed">
+  <div class="card">
+    <h2>Live Message Feed <span class="badge" id="msgCount">0</span></h2>
+    <div class="row" style="margin-top:0">
+      <input id="feedSearch" type="text" placeholder="Filter by name, id or text…" style="flex:1;min-width:180px">
+      <button class="btn ghost small" id="clearFeed">Clear feed</button>
+    </div>
+    <div class="feedbox" id="feed" style="margin-top:10px">
+      <div class="empty">Incoming messages will appear here…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== USERS ===== -->
+<section class="panel" id="tab-users">
+  <div class="card">
+    <h2>Discovered Users <span class="badge" id="userCount">0</span></h2>
+    <p class="hint" style="margin-top:0" id="userLogStatus">New users are logged to MongoDB automatically.</p>
+    <div class="row">
+      <input id="userSearch" type="text" placeholder="Search name, username, id or tag…" style="flex:1;min-width:150px">
+      <button class="btn ghost small" id="bulkDmBtn">DM selected</button>
+      <button class="btn ghost small" id="bulkExportBtn">Export selected</button>
+      <button class="btn ghost small" id="importUsersBtn">Import</button>
+      <button class="btn ghost small" id="exportCsvBtn">CSV</button>
+      <button class="btn ghost small" id="exportJsonBtn">JSON</button>
+    </div>
+    <div class="tablewrap" style="margin-top:10px">
+      <table id="userTable">
+        <thead><tr>
+          <th><input type="checkbox" id="selAll"></th>
+          <th>Chat ID</th><th>Name</th><th>Username</th><th>Msgs</th><th>Tags</th><th>State</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DM ===== -->
+<section class="panel" id="tab-dm">
+  <div class="grid">
+    <div class="card">
+      <h2>Direct Message</h2>
+      <label>Chat ID</label>
+      <input id="dmChatId" type="text" placeholder="e.g. 123456789">
+      <label>Templates</label>
+      <select id="dmTemplate"><option value="">— insert template —</option></select>
+      <label>Message (supports **bold**, *italic*, `code`)</label>
+      <textarea id="dmText" rows="4" placeholder="Type your reply…"></textarea>
+      <div class="row">
+        <button class="btn ghost small" id="dmEmoji">😀 Emoji</button>
+        <button class="btn ghost small" id="dmSaveTpl">💾 Save template</button>
+        <label class="check" style="margin:0"><input type="checkbox" id="dmTyping"> Typing indicator</label>
       </div>
-    </section>
-  </main>
+      <div class="row">
+        <button class="btn primary" id="dmSend">📨 Send</button>
+      </div>
+      <p class="hint">⌨ Shortcut: <b>Ctrl+Enter</b> to send.</p>
+    </div>
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview" id="dmPreview">Your message preview will appear here…</div>
+    </div>
+  </div>
+</section>
 
-  <div class="toast" id="toast"></div>
-  <script src="/app.js"></script>
+<!-- ===== AUTO ===== -->
+<section class="panel" id="tab-auto">
+  <div class="grid">
+    <div class="card">
+      <h2>Auto Responder</h2>
+      <label class="check" style="margin-top:0"><input type="checkbox" id="arEnabled"> Enable auto responder</label>
+      <div class="grid2">
+        <div><label>Active for (minutes)</label><input id="arDuration" type="number" min="1" value="30"></div>
+        <div><label>Cooldown per user (seconds)</label><input id="arCooldown" type="number" min="0" value="5"></div>
+      </div>
+      <label>Welcome message (first-time users)</label>
+      <textarea id="welcomeText" rows="2" placeholder="👋 Welcome {name}! Your ID is {id}."></textarea>
+      <label class="check"><input type="checkbox" id="welcomeEnabled"> Send welcome to new users</label>
+      <p class="hint">Variables: <b>{name}</b>, <b>{id}</b>, <b>{username}</b>, <b>{botname}</b></p>
+      <div class="row">
+        <button class="btn primary small" id="arActivate">⚡ Activate</button>
+        <button class="btn ghost small" id="arOff">Deactivate</button>
+      </div>
+      <p class="hint" id="arState">Auto responder: inactive</p>
+    </div>
+
+    <div class="card">
+      <h2>Response Rules <span class="badge" id="ruleCount">0</span></h2>
+      <div id="ruleList"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div>
+          <label>Mode</label>
+          <select id="ruleMode">
+            <option value="any">Any message</option>
+            <option value="keyword">Keyword</option>
+            <option value="regex">Regex</option>
+            <option value="command">Command (/start)</option>
+          </select>
+        </div>
+        <div>
+          <label>Pattern</label>
+          <input id="rulePattern" type="text" placeholder="price, hello, /start">
+        </div>
+      </div>
+      <label>Reply (one per line → random pick)</label>
+      <textarea id="ruleReply" rows="2" placeholder="Hello! How can we help?"></textarea>
+      <div class="row">
+        <button class="btn primary small" id="addRuleBtn">＋ Add rule</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BROADCAST ===== -->
+<section class="panel" id="tab-broadcast">
+  <div class="grid">
+    <div class="card">
+      <h2>Compose Broadcast</h2>
+      <div class="grid2">
+        <div><label>Category</label><select id="bCategory"></select></div>
+        <div><label>Time</label><input id="bTime" type="datetime-local"></div>
+      </div>
+      <label>Title</label><input id="bTitle" type="text" placeholder="Scheduled Maintenance">
+      <label>Subtitle</label><input id="bSubtitle" type="text" placeholder="Short supporting line">
+      <label>Message body</label><textarea id="bBody" rows="3" placeholder="Write the announcement…"></textarea>
+      <div class="chips">
+        <div class="chip" id="bBold" data-on="0">𝐁 Bold title</div>
+        <div class="chip" id="bItalic" data-on="0">𝘐 Italic subtitle</div>
+        <div class="chip" id="bUnderline" data-on="0">U̲ Underline</div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div>
+          <label>Target</label>
+          <select id="bTarget">
+            <option value="all">All users</option>
+            <option value="active24">Active last 24h</option>
+            <option value="tag">By tag</option>
+            <option value="selected">Selected users</option>
+          </select>
+        </div>
+        <div>
+          <label>Tag (if target = tag)</label>
+          <input id="bTag" type="text" placeholder="vip">
+        </div>
+      </div>
+      <label>Inline keyboard (optional JSON)</label>
+      <textarea id="bKeyboard" rows="2" placeholder='[{"text":"Open","url":"https://example.com"}]'></textarea>
+      <label class="check"><input type="checkbox" id="bSchedule"> Schedule for the time above</label>
+      <div class="row">
+        <button class="btn primary" id="bSend">📢 Broadcast</button>
+        <button class="btn danger small" id="bCancel" disabled>✕ Cancel</button>
+        <span class="hint" id="bStatus" style="margin:0"></span>
+      </div>
+      <div class="progress"><div id="bProg"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Live Preview</h2>
+      <div class="preview" id="bPreview">Notification preview appears here…</div>
+      <h2 style="margin-top:14px">Scheduled Queue</h2>
+      <div id="queueList"><p class="hint">No scheduled broadcasts.</p></div>
+      <h2 style="margin-top:14px">History</h2>
+      <div id="historyList"><p class="hint">No broadcasts yet.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ADVANCED ===== -->
+<section class="panel" id="tab-advanced">
+  <div class="grid">
+    <div class="card">
+      <h2>Analytics</h2>
+      <div class="stats" id="stats"></div>
+      <div id="sparkline" style="height:56px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bot Profile</h2>
+      <label>Commands (one per line: <span class="mono">/cmd description</span>)</label>
+      <textarea id="cmdList" rows="3" placeholder="/start Start the bot&#10;/help Show help"></textarea>
+      <button class="btn primary small" id="setCmdsBtn" style="margin-top:6px">📤 Register commands</button>
+      <label style="margin-top:12px">Short description</label>
+      <input id="botShortDesc" type="text" placeholder="My awesome bot">
+      <label>Full description</label>
+      <textarea id="botDesc" rows="2" placeholder="Long description shown before /start"></textarea>
+      <button class="btn primary small" id="setDescBtn" style="margin-top:6px">💾 Save description</button>
+    </div>
+
+    <div class="card">
+      <h2>Connection Log <span class="badge" id="connCount">0</span></h2>
+      <div class="feedbox" id="connLog" style="height:180px"><div class="empty">API calls will be logged here…</div></div>
+      <div class="row"><button class="btn ghost small" id="clearConnLog">Clear log</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Test &amp; Backup</h2>
+      <div class="row" style="margin-top:0">
+        <button class="btn ghost small" id="simulateBtn">🧪 Simulate incoming</button>
+        <button class="btn ghost small" id="qrBtn">📱 QR code</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost small" id="backupBtn">⬇ Export full backup</button>
+        <button class="btn ghost small" id="restoreBtn">⬆ Restore backup</button>
+      </div>
+      <div class="row">
+        <button class="btn danger small" id="wipeBtn">🗑 Wipe all local data</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Priority Recommendation</h2>
+    <ol class="priority-list">
+      <li><b>Persistent message log</b><span>localStorage — survives reload.</span></li>
+      <li><b>Keyword → reply mapping</b><span>Rule-based matching.</span></li>
+      <li><b>Search &amp; filter in user table</b><span>Instant value.</span></li>
+      <li><b>Retry failed broadcast</b><span>High user value.</span></li>
+      <li><b>Scheduled broadcast persistence</b><span>Queue survives reload.</span></li>
+      <li><b>Light theme toggle</b><span>CSS variables in place.</span></li>
+      <li><b>Desktop notifications</b><span>Notification API.</span></li>
+      <li><b>Import / restore backup</b><span>Pairs with export.</span></li>
+      <li><b>Bot commands registration</b><span>One API call.</span></li>
+      <li><b>Multi-bot switcher</b><span>Scalable architecture.</span></li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<div class="overlay" id="overlay"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/app.js"></script>
 </body>
 </html>
